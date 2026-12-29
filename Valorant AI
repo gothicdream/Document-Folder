@@ -1,0 +1,6 @@
+Valorant Asset Classification & Computer Vision Pipeline | Python, TensorFlow/Keras, tf.data, Scikit-learn
+
+Built an automated data-cleaning and restructuring pipeline to validate, deduplicate, and stratify 2,270 gaming images across 3 categories (agents, weapons, maps) into train/val/test splits.
+Architected a 6.04M-parameter 5-block CNN with BatchNormalization, MaxPooling2D, and progressive Dropout (0.25–0.40), accelerating CPU training via tf.data caching and prefetching.
+Achieved 84.58% peak validation accuracy (84.14% final) and 88.33% training accuracy through a 2-stage Adam (1e-4 → 1e-5) training and fine-tuning schedule, reducing validation loss from 0.8087 to 0.5765 with a 4.2% train–val generalization gap.
+Exported the trained model (.h5) and validated single-image inference on unseen test samples.
