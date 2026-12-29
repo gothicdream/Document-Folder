@@ -1,0 +1,21 @@
+1. Full STAR Breakdown (For Interviews & Project Portfolios)
+
+Project Title: GodotPilot — Agentic AI & MCP Assistant for Godot 4
+Tech Stack: Python 3.11, Model Context Protocol (mcp v2), Google ADK, Gemini 2.5 Flash, FastAPI, WebSockets, Pydantic, GDScript (EditorPlugin), TypeScript, HTML/CSS (Vite), pytest, Git
+
+Situation: AI coding assistants often hallucinate game engine APIs, overwrite user work, or claim fixes work without verifying runtime behavior inside the engine.
+Task: Build a local-first, verifiable AI agent system that connects an LLM to the Godot 4.8 Editor and headless runtime through typed, bounded tools and an interactive control dashboard.
+Action:
+MCP & Bridge Architecture: Built a 17-tool Python MCPServer with Pydantic schema validation and res:// path-traversal protection, connected via a persistent 127.0.0.1:6505 WebSocket bridge (asyncio.Lock serialized) to a custom Godot 4.8 EditorPlugin.
+Loop Engineering & Verification: Implemented an Inspect → Checkpoint → Build → Run → Debug → Re-verify loop using Google ADK (LlmAgent), a headless Godot error-capture runner, and an automated physics input test harness (godot_run_gameplay_test).
+Safety & Guardrails: Added diff-preview + .bak backups on script writes, human-in-the-loop approval (before_tool_callback), and non-destructive Git checkpoint/rollback (git revert restricted to assistant-owned commits).
+Web Dashboard: Built a TypeScript/HTML/CSS (Vite) + FastAPI dashboard with multi-turn agent chat, dynamic Godot project switching, and a dedicated Agent Health diagnostics tab.
+Result: Delivered an end-to-end verified system where natural-language prompts autonomously create scenes, attach GDScript, pass headless smoke tests (0 errors), and verify directional player movement (115.0 units across ui_right/ui_left/ui_up), backed by automated pytest unit tests and live integration checks.
+2. Copy-Pasteable Resume Bullet Points (Compact STAR Format)
+
+GodotPilot — Agentic AI & MCP Development Assistant | Python, Google ADK, MCP, FastAPI, TypeScript, Godot 4 (GDScript)
+
+Architected a 17-tool MCP server and persistent WebSocket bridge (127.0.0.1:6505) connecting Gemini (Google ADK) to a custom Godot 4.8 EditorPlugin, enabling typed, serialized scene and script mutations with res:// path-boundary enforcement.
+Engineered a closed-loop verification pipeline combining headless Godot error parsing and automated physics input simulation (godot_run_gameplay_test), eliminating unverified code generation by validating 0 runtime errors and 115.0 px movement displacement before reporting completion.
+Implemented multi-layer safety controls including diff previews, .bak backups, human-in-the-loop tool approval callbacks, and non-destructive Git checkpoint/rollback (git revert) that protects pre-existing user changes.
+Built a full-stack TypeScript/Vite & FastAPI dashboard featuring multi-turn agent chat, dynamic Godot project switching, and a real-time Agent Health tab monitoring bridge latency, MCP tool registry, and Git status.
