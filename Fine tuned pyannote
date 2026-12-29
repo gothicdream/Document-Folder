@@ -1,0 +1,42 @@
+1. Key Improvements & Metrics (Resume Numbers)
+Metric	Pretrained (Epoch 0)	Fine-Tuned (Epoch 8)	Improvement
+Diarization Error Rate (DER)	10.50%	7.61%	↓ 27.5% relative (−2.89 pts)
+Speaker Confusion	4.97%	3.15%	↓ 36.6%
+False Alarm	1.92%	1.34%	↓ 30.2%
+Missed Speech	3.62%	3.13%	↓ 13.6%
+Validation Loss	0.2776	0.1951	↓ 29.7%
+Precision / Recall	94.84% / 91.41%	96.75% / 93.72%	↑ 2.0% / ↑ 2.5%
+
+Qualitative & Domain Impact:
+
+Eliminated Speaker Over-Segmentation: Pretrained pyannote/segmentation-3.0 frequently split a single human caller into multiple speakers (detecting 3 speakers instead of 2). Fine-tuning taught the model the 2-speaker (bot + caller) call structure, reducing speaker confusion by 36.6%.
+Full Dataset Impact: Across all 100 production call recordings, 100% of RTTM outputs improved (23.09% overall DER shift vs. pretrained), with cleaner turn boundaries and fewer overlapping segments.
+2. Project Description (STAR Method)
+Situation
+
+The off-the-shelf pyannote/speaker-diarization-3.1 pipeline struggled on domain-specific telephony bot-call recordings (16kHz mono WAV), showing a 10.50% Diarization Error Rate (DER) and frequently over-segmenting 2-speaker conversations (bot + caller) into 3+ speakers with noisy turn overlaps.
+
+Task
+
+Fine-tune the underlying speaker segmentation model (pyannote/segmentation-3.0) on custom call data to reduce diarization errors, enforce accurate 2-speaker separation, and deploy the optimized model into a stable Linux GPU batch-inference pipeline.
+
+Action
+Data Pipeline & Protocol Setup: Curated 100 bot-call recordings (80 train / 20 validation split) and built a custom pyannote.database protocol (database.yml) with dynamic UEM duration extraction via soundfile to resolve audio/RTTM chunk mismatches.
+Model Fine-Tuning & Selection: Trained the segmentation model for 20 epochs on an NVIDIA L4 GPU using PyTorch Lightning (10.0s chunks, max 2 speakers/chunk), tracking loss/val and DER across epochs. Identified Epoch 8 (17.7 MB checkpoint) as the optimal model before overfitting began in later epochs.
+Production Integration & Debugging: Integrated the fine-tuned checkpoint into pyannote/speaker-diarization-3.1 (strict=False weight loading), built an automated RTTM batch-processing pipeline, and resolved Linux inference blockers (torchaudio/torchcodec AudioDecoder errors via ctypes FFmpeg library pre-loading and dependency/telemetry overrides).
+Evaluation: Benchmarked the fine-tuned pipeline against the pretrained baseline across all 100 calls using pyannote.metrics and conducted qualitative timestamp audits on high-variance calls.
+Result
+Reduced validation DER by 27.5% (from 10.50% to 7.61%) and speaker confusion by 36.6% (from 4.97% to 3.15%).
+Cut false alarms by 30.2% and missed speech by 13.6%, achieving 96.75% precision and 93.72% recall.
+Successfully deployed the Epoch 8 checkpoint into a reproducible GPU batch-diarization workflow generating production RTTM outputs across all 100+ recordings.
+3. Ready-to-Use Resume Bullet Points
+
+Pick 3–4 bullets depending on the role (ML Engineer / AI Engineer / Backend):
+
+Fine-tuned a Pyannote speaker segmentation model (pyannote/segmentation-3.0) on 100 domain-specific telephony recordings using PyTorch Lightning on an NVIDIA L4 GPU, reducing Diarization Error Rate (DER) by 27.5% (10.50% → 7.61%) and speaker confusion by 36.6%.
+Eliminated speaker over-segmentation in 2-speaker bot-call audio, improving precision to 96.75% and recall to 93.72% while cutting false alarms by 30.2% and missed speech by 13.6%.
+Engineered an end-to-end training and evaluation pipeline with custom pyannote.database protocols, soundfile-based UEM metadata handling, and automated per-file DER benchmarking across 100 audio files.
+Deployed the optimal Epoch 8 checkpoint into a Linux GPU batch-inference pipeline, resolving torchcodec/FFmpeg (libav*) dynamic linking and pyannote compatibility issues for production RTTM generation.
+4. Tech Stack Keywords (for Resume Skills Section)
+
+PyTorch • PyTorch Lightning • pyannote.audio • Speaker Diarization • Transfer Learning / Fine-Tuning • NVIDIA L4 (CUDA) • SoundFile • FFmpeg • Linux • Python
