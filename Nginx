@@ -1,0 +1,24 @@
+Option 1: Full Resume Entry (Recommended)
+
+Attendance, HR & Admin Management Platform | Python, FastAPI, Streamlit, PostgreSQL, Nginx, Linux
+
+Architected and deployed a multi-portal workforce management system comprising three role-based web applications (Attendance, HR, and Admin portals) backed by FastAPI REST APIs, Streamlit frontends, and a PostgreSQL database.
+Implemented role-based authentication and session management using JWT (python-jose), bcrypt password hashing, and email/OTP workflows (aiosmtplib) across Employee, Supervisor, HR, and Super-Admin views.
+Built interactive calendar-based attendance tracking, supervisor team oversight, employee/supervisor synchronization, issue reporting, and Plotly/Pandas analytics dashboards.
+Configured Nginx as a reverse proxy on a Linux server with path-based routing (/attendance/, /hr/, /admin/) and WebSocket support (/_stcore/stream), managing isolated virtual environments and background services via Uvicorn and nohup.
+Option 2: Compact Version (2–3 Bullets for Tight Space)
+
+Multi-Portal Attendance & HR Management System | FastAPI, Streamlit, PostgreSQL, Nginx, Linux
+
+Built a three-portal workforce platform (Attendance, HR, and Admin) using FastAPI microservices, Streamlit UIs, and PostgreSQL, featuring JWT/bcrypt authentication, role-based access control, and interactive Plotly analytics.
+Deployed and maintained the full stack on a Linux server behind an Nginx reverse proxy with WebSocket support and path-based routing, orchestrating independent Uvicorn and Streamlit processes.
+Option 3: Short Paragraph (For LinkedIn / Portfolio Summary)
+
+Designed and deployed a full-stack Attendance, HR & Admin Management System featuring three interconnected Streamlit portals powered by FastAPI backends and a shared PostgreSQL database. The platform supports role-based workflows for employees, supervisors, HR, and administrators—including JWT-secured authentication, calendar attendance tracking, team management, and interactive analytics—hosted on Linux behind an Nginx reverse proxy with WebSocket support.
+
+Tech Stack Line (for Skills / Project Header)
+
+Backend: Python, FastAPI, Uvicorn, Pydantic, PostgreSQL (psycopg2)
+Frontend & Analytics: Streamlit, Pandas, Plotly, httpx
+Auth & Security: JWT (python-jose), passlib (bcrypt), aiosmtplib
+Deployment & DevOps: Linux, Nginx (Reverse Proxy & WebSockets), venv, nohup
