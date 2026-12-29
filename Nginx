@@ -22,3 +22,32 @@ Backend: Python, FastAPI, Uvicorn, Pydantic, PostgreSQL (psycopg2)
 Frontend & Analytics: Streamlit, Pandas, Plotly, httpx
 Auth & Security: JWT (python-jose), passlib (bcrypt), aiosmtplib
 Deployment & DevOps: Linux, Nginx (Reverse Proxy & WebSockets), venv, nohup
+
+
+
+You used Nginx as a single front door (on port 80) that routes incoming browser traffic to your six internal Python services running on 127.0.0.1 (localhost).
+
+Here is exactly what your Nginx configuration did:
+
+1. Path-Based Routing (One IP, Multiple Apps)
+
+Instead of making users type different port numbers (:8501, :8502, :8503, etc.), Nginx listened on standard HTTP port 80 (10.10.0.19) and used location + proxy_pass blocks to route requests by URL path:
+
+/admin/ → forwarded to Admin Streamlit (127.0.0.1:8503/admin/) and /admin-api/ → Admin FastAPI (127.0.0.1:8004/)
+/attendance/ → forwarded to Attendance Streamlit (127.0.0.1:8501/attendance/) and /attendance-api/ → Attendance FastAPI (127.0.0.1:8000/)
+/hr/ → forwarded to HR Streamlit (127.0.0.1:8502/hr/) and /hr-api/ → HR FastAPI (127.0.0.1:8003/)
+/ (root) → returned a 301 redirect to /admin/
+
+To make sure Streamlit's internal links and assets matched those paths, each Streamlit process was launched with --server.baseUrlPath (/admin, /attendance, /hr).
+
+2. WebSocket Support for Streamlit
+
+Streamlit requires persistent WebSocket connections (on /_stcore/stream) to update the UI interactively. Standard HTTP proxying breaks WebSockets, so you added:
+
+proxy_http_version 1.1;
+proxy_set_header Upgrade $http_upgrade;
+proxy_set_header Connection "upgrade";
+Dedicated /_stcore/stream location blocks and proxy_read_timeout 86400; so long-lived Streamlit sessions wouldn't time out.
+3. Forwarding Client Headers
+
+You passed headers like Host $host, X-Real-IP $remote_addr, and X-Forwarded-For $proxy_add_x_forwarded_for so the downstream apps received the original host and client IP information rather than just seeing 127.0.0.1.
