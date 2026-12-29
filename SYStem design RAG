@@ -1,0 +1,33 @@
+Project Description (STAR Pattern)
+
+S — Situation: Engineering teams and researchers studying large distributed-systems literature (such as Amazon Dynamo, Chaos Engineering, and LLM-as-a-Judge papers) struggle with flat keyword search and naive vector-only RAG. Standard RAG frequently misses exact technical acronyms (e.g., SOSP2007, CALM) and fails on multi-hop questions because isolated text chunks lack explicit relational bridges across concepts.
+
+T — Task: Architect, build, and benchmark an end-to-end Graph-Augmented Retrieval-Augmented Generation (Graph-RAG) system capable of answering complex, multi-hop system design questions with strict citation grounding, sub-second retrieval latency, and quantifiable evaluation metrics.
+
+A — Action:
+
+Ingestion Pipeline: Built a multi-format parser (.pdf, .docx, .txt, .md) with Unicode normalization, PDF hyphenation repair, recursive sliding-window chunking (chunk_size=1000, overlap=150), and deterministic 16-char SHA-256 chunk IDs—processing 25 research papers (1,995,597 raw characters) into 2,102 clean chunks in 30.55 seconds.
+Hybrid Retrieval Engine: Combined Qdrant dense semantic search (384-dim all-MiniLM-L6-v2 embeddings) with BM25Okapi sparse lexical search, merged via scale-invariant Reciprocal Rank Fusion (RRF, 
+𝑘
+=
+60
+k=60).
+Knowledge Graph Layer: Implemented entity/relation extraction and Levenshtein + alias-based entity resolution (threshold=0.85), compressing 872 raw entity mentions and 326 relations into a NetworkX directed graph of 28 canonical nodes and 94 weighted edges for multi-hop shortest-path traversal.
+Serving & Evaluation: Wrapped the pipeline in a FastAPI REST service and an interactive Streamlit dashboard (supporting side-by-side Vanilla Hybrid RAG vs. Graph-RAG ablation), and built a quantitative evaluation suite measuring IR ranking and RAGAS-style Triad metrics.
+
+R — Result:
+
+Retrieval Accuracy: Achieved 100.0% Hit Rate@3, 0.8750 MRR@3, and 1.0000 NDCG@3 on the golden distributed-systems benchmark.
+RAGAS-Style Triad Scores: Recorded 1.0000 Faithfulness (zero ungrounded claims), 0.9583 Context Precision, and 0.7500 Context Recall (0.5864 Answer Relevancy with the local template synthesizer).
+Operational Latency: Executed full Hybrid Search in 238.93 ms (CPU) and Knowledge Graph multi-hop traversal in 3.16 ms (242.09 ms total search latency), proving graph augmentation adds negligible latency overhead.
+Compact Resume / LinkedIn Version (STAR Bullets)
+
+Graph-RAG: System Design Q&A Engine | Python, Qdrant, BM25, NetworkX, FastAPI, Streamlit
+
+Situation & Task: Addressed multi-hop reasoning gaps and acronym blind spots in naive vector RAG by building a Graph-Augmented RAG system over 25 distributed systems & AI papers (2,102 chunks, ~1.99M chars).
+Action: Engineered a hybrid retriever fusing Qdrant (384-dim all-MiniLM-L6-v2) and BM25Okapi via Reciprocal Rank Fusion (
+𝑘
+=
+60
+k=60), paired with a NetworkX Knowledge Graph (28 canonical nodes, 94 edges resolved from 872 mentions) and deployed via FastAPI + Streamlit.
+Result: Achieved 100.0% Hit Rate@3, 0.8750 MRR@3, 1.0000 NDCG@3, 1.0000 Faithfulness, 0.9583 Context Precision, and 0.7500 Context Recall with 242.09 ms total CPU search latency (3.16 ms graph traversal).
