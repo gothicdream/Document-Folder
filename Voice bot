@@ -1,0 +1,56 @@
+STAR Method Breakdown (For Interviews & Detailed Portfolios)
+Situation: Standard request-response voice bots suffer from high turn-taking delays, single-provider API failures (e.g., ElevenLabs quota exhaustion causing empty-frame crashes), event-loop blocking during desktop/web tool execution, and loss of conversational context across sessions.
+Task: Architect a real-time, full-duplex, desktop-automating Voice AI Agent (Dreams / JARVIS) capable of sub-second turn responsiveness, local LLM execution on consumer hardware, zero-downtime failovers, and live pipeline observability.
+Action:
+Streaming WebRTC & VAD Tuning: Built an async voice pipeline using LiveKit Agents SDK, Deepgram Nova-2 streaming STT, and Silero VAD (min_silence_duration tuned from 550ms to 350ms, prefix_padding_duration from 500ms to 200ms, min_endpointing_delay=100ms, and min_interruption_duration=200ms for responsive barge-in).
+Fast-Path Intent Routing: Implemented IntentRouter on user_speech_committed to intercept deterministic commands (time, media playback, system diagnostics) via regex and execute tools directly via session.say(), bypassing local LLM inference entirely.
+Non-Blocking Computer-Use Agency: Built 20+ tools in JarvisTools (window-aware AppController, SystemMonitor, grayscale Tesseract OCR capped at 3,000 chars, clipboard context capture, AST-validated math, and DuckDuckGo search) wrapped in asyncio.to_thread() so synchronous I/O never stalls the WebRTC audio loop.
+Multi-Tier Memory & Failover: Engineered a 3-tier memory system (WorkingMemory in RAM for pronoun resolution like "close it", Redis with a 3600s TTL for session recovery, and MongoDB for persistent user facts) alongside llm.FallbackAdapter (llama3.2:3b 
+→
+→ llama3:latest via Ollama) and tts.FallbackAdapter (ElevenLabs 
+→
+→ custom 24kHz mono EdgeTTS).
+Real-Time Observability: Built MetricsCollector and a WebSocket server (metrics_server.py) streaming p50/p95/p99 STT, LLM TTFT, TTS TTFB, and tool success rates every 1s to a React + TypeScript + Tailwind + Recharts dashboard.
+Result: Eliminated audio-loop freezes and TTS quota crashes, cut VAD turn-detection overhead by 200ms (550ms 
+→
+→ 350ms) and prefix padding by 300ms (500ms 
+→
+→ 200ms), bypassed LLM inference completely on fast-path commands, and achieved full real-time visibility into pipeline tail latency.
+2. Before vs. After: Latency & Reliability Improvements
+Area	Before (Baseline)	After (Optimized)	How Improvement Works
+VAD Turn Detection	550ms silence / 500ms prefix padding (defaults)	350ms silence / 200ms prefix padding / 100ms endpointing	Cuts 200ms off every turn-end wait and 300ms off padding while preserving 200ms barge-in filtering against coughs/noise.
+Deterministic Commands	Full local LLM inference + tool round-trip on every command	Regex IntentRouter 
+→
+→ direct tool + session.say()	Skips Ollama inference completely for time, media, and system status commands ([X ms] fast-path vs. [Y ms] LLM path).
+Audio Loop Stability	Sync DDGS, OCR, and OS calls risked blocking the asyncio loop	Offloaded via asyncio.to_thread() + grayscale OCR (3,000-char cap)	Keeps the WebRTC audio pipeline non-blocking and prevents oversized OCR payloads from bloating LLM context.
+LLM & TTS Availability	Single llama3.2:1b (leaked raw JSON) & ElevenLabs (crashed on quota)	llama3.2:3b 
+→
+→ llama3:latest & ElevenLabs 
+→
+→ EdgeTTS	Prevents JSON-to-TTS crashes and automatically fails over to zero-token Microsoft Neural TTS when cloud quota runs out.
+Context & Pronouns	Lost state on disconnect; struggled with "close it"	RAM WorkingMemory + Redis (1h TTL) + MongoDB	Resolves pronouns deterministically in RAM and restores ChatContext seamlessly across room reconnects.
+Observability	Terminal logs only; no percentile tracking	WebSocket (ws://localhost:8765, 1s tick) + React/Recharts UI	Tracks p50/p95/p99 STT, LLM TTFT, TTS TTFB, and tool success rates live.
+3. Ready-to-Paste Resume Bullet Points
+Option A: Full Technical Version (4 Bullets)
+
+Dreams — Real-Time Computer-Use Voice AI Agent | Python, LiveKit (WebRTC), Ollama, Deepgram, ElevenLabs, Redis, MongoDB, React, TypeScript
+
+Engineered a full-duplex streaming Voice AI Agent using LiveKit WebRTC, Deepgram Nova-2 STT, and Silero VAD; tuned VAD silence/padding thresholds (550ms 
+→
+→ 350ms silence, 500ms 
+→
+→ 200ms prefix) and enabled 200ms barge-in interruption handling to reduce conversational turn-taking lag (measured p50 E2E: [X ms]).
+Designed a Fast-Path IntentRouter and 20+ async desktop tools (Tesseract OCR, window-aware app control, AST-safe math, web search) using asyncio.to_thread(), bypassing local LLM inference on deterministic commands ([X ms] 
+→
+→ [Y ms]) without blocking the audio event loop.
+Implemented high-availability failover and 3-tier memory, pairing Ollama (llama3.2:3b 
+→
+→ llama3:latest) and TTS (ElevenLabs 
+→
+→ custom 24kHz EdgeTTS) fallback adapters with in-RAM working memory, Redis session caching (1h TTL), and MongoDB long-term fact storage.
+Built a real-time observability pipeline streaming p50/p95/p99 STT, LLM TTFT, TTS TTFB, and tool reliability metrics over WebSockets (1s broadcast) to a React, TypeScript, Tailwind CSS, and Recharts dashboard.
+Option B: Compact Version (2 Bullets — for tight 1-page resumes)
+Built a low-latency WebRTC Voice AI Agent (LiveKit, Deepgram Nova-2, Ollama llama3.2:3b, ElevenLabs/EdgeTTS) with tuned Silero VAD (550ms 
+→
+→ 350ms silence), a regex fast-path router bypassing LLM inference on deterministic commands, and automatic LLM/TTS failover for zero-downtime operation.
+Developed 20+ non-blocking desktop/OS tools (OCR, window control, system diagnostics), a 3-tier memory layer (RAM working memory, Redis, MongoDB), and a live React + TypeScript + Recharts WebSocket dashboard tracking p50/p95/p99 STT, LLM TTFT, and TTS TTFB latencies.
